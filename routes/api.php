@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BlogController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -15,8 +16,17 @@ Route::get('/hello-world', function (Request $request) {
     ]);
 });
 
-// blogs : untuk menampilkan semua data blogs (GET)
-// blogs : untuk menambah data blog baru (POST)
-// blog/{id} : untuk menampilkan data blog berdasarkan id (GET)
-// blog/{id} : untuk mengupdate data blog berdasarkan id (PUT)
-// blog/{id} : untuk menghapus data blog berdasarkan id (DELETE)
+// Menampilkan semua data blog
+Route::get('/blogs', [BlogController::class, 'index']);
+
+// Menambahkan data blog baru
+Route::post('/blogs', [BlogController::class, 'store']);
+
+// Menampilkan data blog berdasarkan ID
+Route::get('/blog/{id}', [BlogController::class, 'show']);
+
+// Mengupdate data blog berdasarkan ID
+Route::put('/blog/{id}', [BlogController::class, 'update']);
+
+// Menghapus data blog berdasarkan ID
+Route::delete('/blog/{id}', [BlogController::class, 'destroy']);
