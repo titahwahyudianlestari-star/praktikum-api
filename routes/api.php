@@ -8,7 +8,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:api');
 
 Route::get('/hello-world', function (Request $request) {
-    $name = $request->get('name') ?? 'Ahmad';
+    $name = $request->get('name') ?? 'Titah';
 
     return response()->json([
         'message' => "Hello World, {$name}"
