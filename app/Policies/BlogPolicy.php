@@ -12,7 +12,7 @@ class BlogPolicy
      */
     public function update(User $user, Blog $blog): bool
     {
-        if ($user->tokenCan('blogs:update')) {
+        if ($user->role === 'admin' && $user->tokenCan('blogs:update')) {
             return true;
         }
 
@@ -26,7 +26,7 @@ class BlogPolicy
      */
     public function delete(User $user, Blog $blog): bool
     {
-        if ($user->tokenCan('blogs:delete')) {
+        if ($user->role === 'admin' && $user->tokenCan('blogs:delete')) {
             return true;
         }
 
