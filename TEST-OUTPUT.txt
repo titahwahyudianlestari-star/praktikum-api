@@ -1,0 +1,56 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\BlogPolicyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit allows a user to update their own blog with the own-update scope[39m[90m [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not allow a user to update a blog owned by someone else[39m
+  [32;1m✓[39;22m[90m [39m[90mit allows an admin with the update scope to update any blog[39m
+  [32;1m✓[39;22m[90m [39m[90mit allows a user to delete their own blog with the own-delete scope[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not allow a user to delete a blog owned by someone else[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not grant an ordinary user global update access from a broad token scope[39m
+  [32;1m✓[39;22m[90m [39m[90mit allows an admin to delete a blog owned by another user[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExampleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthat true is true[39m[90m                                                   [39m [90m0.01s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Api\AuthenticationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers a user with the default user role[39m[90m                      [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid registration data[39m[90m                                [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit logs in and returns a bearer access token[39m[90m                        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incorrect login credentials[39m[90m                              [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit returns the authenticated user profile and revokes the token on[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit issues full blog management scopes only to an admin account[39m[90m      [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Api\BlogApiTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires authentication to access the blog API[39m[90m                   [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists blogs for a user with read scope[39m[90m                           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a blog for the authenticated user[39m[90m                        [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects blog creation when the title is missing[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a blog to a user with read scope[39m[90m                           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows a user to update their own blog[39m[90m                           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prevents a user from updating another user blog[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows an admin to update another user blog[39m[90m                      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows a user to delete their own blog[39m[90m                           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prevents a user from deleting another user blog[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a request when the token does not have the required scop[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ExampleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe application returns a successful response[39m[90m                       [39m [90m0.01s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Api\AuthenticationTest[22m [90m>[39m it returns the authenticat…   
+[39;1m  Expected response status code [401] but received 200.
+Failed asserting that 200 is identical to 401.[39;22m
+
+  at [32mtests/Feature/Api/AuthenticationTest.php[39m:[32m118[39m
+    114▕         ->assertOk();
+    115▕ 
+    116▕     $this->withToken($accessToken)
+    117▕         ->getJson('/api/me')
+  ➜ 118▕         ->assertUnauthorized();
+    119▕ });
+    120▕ 
+    121▕ it('issues full blog management scopes only to an admin account', function (): void {
+    122▕     $admin = User::factory()->create([
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m25 passed[39;22m[90m (59 assertions)[39m
+  [90mDuration:[39m [39m0.36s[39m
+
