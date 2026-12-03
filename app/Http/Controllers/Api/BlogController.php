@@ -5,15 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use Illuminate\Http\Request;
+use App\Trait\EnsureOwnerTrait;
 
 class BlogController extends Controller
 {
-    // BREAD
-    // B = BROWSE
-    // R = READ
-    // E = EDIT
-    // A = ADD
-    // D = DELETE
+    use EnsureOwnerTrait;
 
     public function browse(Request $request)
     {
@@ -40,6 +36,7 @@ class BlogController extends Controller
     public function read($id, Request $request)
     {
         $blog = Blog::findOrFail($id);
+        $this->ensureOwner($request, $blog);
 
         return response()->json([
             'message' => "Detail blog berhasil ditampilkan",
@@ -50,10 +47,11 @@ class BlogController extends Controller
     public function edit($id, Request $request)
     {
         $blog = Blog::findOrFail($id);
+        $this->ensureOwner($request, $blog);
 
         $blog->update([
-            'title' => request()->get('title'),
-            'content' => request()->get('content'),
+            'title' => $request->input('title'),
+            'content' => $request->input('content'),
         ]);
 
         return response()->json([
@@ -63,20 +61,23 @@ class BlogController extends Controller
 
     public function add(Request $request)
     {
-        $blog = Blog::create([
-            'title' => request()->get('title'),
-            'content' => request()->get('content'),
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
         ]);
+
+        $blog = $request->user()->blogs()->create($data);
 
         return response()->json([
             'message' => "Blog berhasil ditambahkan",
             'data' => $blog
-        ]);
+        ], 201);
     }
 
     public function delete($id, Request $request)
     {
         $blog = Blog::findOrFail($id);
+        $this->ensureOwner($request, $blog);
 
         $blog->delete();
 

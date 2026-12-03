@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -34,6 +35,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'mode' => ['sometimes', 'string', Rule::in(['read', 'edit', 'delete', 'manage'])],
         ]);
 
         $user = User::where('email', $data['email'])->first();
@@ -44,11 +46,21 @@ class AuthController extends Controller
             ]);
         }
 
-        $token = $user->createToken('demo-api')->plainTextToken;
+        $mode = $data['mode'] ?? 'read';
+
+        $abilities = match ($mode) {
+            'read' => ['blogs:read'],
+            'edit' => ['blogs:read', 'blogs:update'],
+            'delete' => ['blogs:read', 'blogs:delete'],
+            'manage' => ['blogs:read', 'blogs:update', 'blogs:create', 'blogs:delete'],
+        };
+
+        $token = $user->createToken("blog-{$mode}", $abilities)->plainTextToken;
 
         return response()->json([
             'token_type' => 'Bearer',
             'token' => $token,
+            'abilities' => $abilities,
         ]);
     }
 
