@@ -215,7 +215,7 @@ Untuk menjalankan seluruh pengujian:
 php artisan test
 ```
 
-**Catatan hasil pengujian:** Skenario pengujian telah dituliskan pada file pengujian. Status kelulusan aktual harus dipastikan dengan menjalankan perintah `php artisan test` pada lingkungan proyek yang telah dipasang dependensinya. Laporan ini tidak menyatakan seluruh pengujian berhasil sebelum perintah tersebut dijalankan.
+**Hasil pengujian otomatis:** Pada commit `0d1fdf1`, GitHub Actions menjalankan perintah `php artisan test` menggunakan PHP 8.3. Seluruh 26 pengujian selesai dengan status berhasil. Pengujian dapat diulang pada komputer pengembang dengan menjalankan perintah yang sama setelah dependensi dan konfigurasi aplikasi disiapkan.
 
 ## 10. Kesimpulan
 
