@@ -526,12 +526,7 @@
             "format": "date-time"
           },
           "user": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/User"
-              }
-            ],
-            "nullable": true
+            "$ref": "#/components/schemas/BlogOwner"
           }
         }
       },
@@ -573,6 +568,19 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "BlogOwner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Titah"
           }
         }
       }
