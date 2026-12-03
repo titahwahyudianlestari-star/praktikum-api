@@ -21,7 +21,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create($validated);
+        $user = User::create($validated)->refresh();
 
         return response()->json([
             'message' => 'Registrasi berhasil.',
