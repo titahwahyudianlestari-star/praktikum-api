@@ -1,58 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Praktikum API - Blog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek REST API sederhana untuk pengelolaan blog menggunakan Laravel 13 dan Laravel Passport.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. **Authentication**: registrasi, login, profil pengguna, dan logout menggunakan Bearer Token.
+2. **Authorization**: hak akses berbasis role dan token scope. User hanya dapat mengubah atau menghapus blog miliknya; admin dapat mengelola semua blog.
+3. **CRUD**: menampilkan, menambahkan, melihat detail, mengubah, dan menghapus blog.
+4. **Validation**: validasi data registrasi, login, serta data blog.
+5. **Integration Testing**: pengujian endpoint API, autentikasi, otorisasi, validasi, dan perubahan database.
+6. **Unit Testing**: pengujian aturan kepemilikan blog pada BlogPolicy.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3 atau lebih baru
+- Laravel 13
+- Laravel Passport 13
+- SQLite atau MySQL
+- Pest 4
 
-## Learning Laravel
+## Persiapan dan Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Pastikan PHP, Composer, dan database sudah tersedia.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Pasang dependensi:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   ```bash
+   composer install
+   ```
 
-## Agentic Development
+2. Salin file konfigurasi:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```bash
+   cp .env.example .env
+   ```
+
+   Pada Windows, salin `.env.example` menjadi `.env` melalui File Explorer atau jalankan:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Buat application key:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+4. Atur koneksi database pada file `.env`. Konfigurasi awal proyek menggunakan SQLite. Pastikan file database tersedia jika menggunakan SQLite.
+
+5. Jalankan migrasi:
+
+   ```bash
+   php artisan migrate
+   ```
+
+6. Buat kunci enkripsi Passport:
+
+   ```bash
+   php artisan passport:keys
+   ```
+
+7. Buat personal access client Passport:
+
+   ```bash
+   php artisan passport:client --personal --name="Praktikum API Personal Access Client" --provider=users
+   ```
+
+8. Jalankan server:
+
+   ```bash
+   php artisan serve
+   ```
+
+API dapat diakses melalui `http://127.0.0.1:8000/api`.
+
+> File kunci Passport (`storage/oauth-private.key` dan `storage/oauth-public.key`) serta file `.env` bersifat lokal dan tidak boleh diunggah ke repository.
+
+## Daftar Endpoint
+
+| Method | Endpoint | Fungsi | Akses |
+| --- | --- | --- | --- |
+| POST | `/api/register` | Registrasi pengguna | Publik |
+| POST | `/api/login` | Login dan memperoleh token | Publik |
+| GET | `/api/me` | Melihat profil pengguna | Bearer Token |
+| POST | `/api/logout` | Mencabut token aktif | Bearer Token |
+| GET | `/api/blogs` | Melihat semua blog | Scope `blogs:read` |
+| POST | `/api/blogs` | Membuat blog | Scope `blogs:create` |
+| GET | `/api/blog/{id}` | Melihat detail blog | Scope `blogs:read` |
+| PUT | `/api/blog/{id}` | Mengubah blog | Scope update + kebijakan pemilik |
+| DELETE | `/api/blog/{id}` | Menghapus blog | Scope delete + kebijakan pemilik |
+
+## Contoh Penggunaan API
+
+### 1. Registrasi
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+curl -X POST http://127.0.0.1:8000/api/register \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Titah","email":"titah@example.com","password":"password123","password_confirmation":"password123"}'
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Registrasi membuat akun dengan role `user`. Role tidak dapat ditentukan melalui data registrasi.
 
-## Contributing
+### 2. Login
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+curl -X POST http://127.0.0.1:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"titah@example.com","password":"password123"}'
+```
 
-## Code of Conduct
+Simpan nilai `access_token` dari respons login.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Membuat blog
 
-## Security Vulnerabilities
+Ganti `TOKEN_HASIL_LOGIN` dengan token yang diperoleh dari login.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+curl -X POST http://127.0.0.1:8000/api/blogs \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer TOKEN_HASIL_LOGIN" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Belajar REST API","content":"Contoh isi blog."}'
+```
 
-## License
+### 4. Melihat blog
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+curl http://127.0.0.1:8000/api/blogs \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer TOKEN_HASIL_LOGIN"
+```
+
+## Hak Akses
+
+| Role | Membaca blog | Membuat blog | Mengubah blog | Menghapus blog |
+| --- | --- | --- | --- | --- |
+| User | Semua blog | Ya | Blog milik sendiri | Blog milik sendiri |
+| Admin | Semua blog | Ya | Semua blog | Semua blog |
+
+Akun baru otomatis memiliki role `user`. Untuk menjadikan akun sebagai admin, lakukan perubahan secara manual melalui Tinker:
+
+```bash
+php artisan tinker
+```
+
+```php
+$user = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
+$user->forceFill(['role' => 'admin'])->save();
+```
+
+Jangan menyediakan perubahan role melalui endpoint registrasi agar pengguna tidak dapat mengangkat dirinya sendiri menjadi admin.
+
+## Pengujian
+
+Jalankan seluruh pengujian dengan:
+
+```bash
+php artisan test
+```
+
+File pengujian:
+
+- `tests/Feature/Api/AuthenticationTest.php`
+- `tests/Feature/Api/BlogApiTest.php`
+- `tests/Unit/BlogPolicyTest.php`
+
+## Dokumentasi dan Laporan
+
+- [Dokumentasi OpenAPI](OPENAPI.md)
+- [Spesifikasi openapi.json](openapi.json)
+- [Laporan Praktikum](LAPORAN.md)
