@@ -47,7 +47,17 @@ Pastikan PHP, Composer, dan database sudah tersedia.
    php artisan key:generate
    ```
 
-4. Atur koneksi database pada file `.env`. Konfigurasi awal proyek menggunakan SQLite. Pastikan file database tersedia jika menggunakan SQLite.
+4. Atur koneksi database pada file `.env`. Konfigurasi awal proyek menggunakan SQLite. Jika file database belum ada, buat terlebih dahulu:
+
+   Linux/macOS:
+   ```bash
+   touch database/database.sqlite
+   ```
+
+   Windows PowerShell:
+   ```powershell
+   New-Item -Path database/database.sqlite -ItemType File -Force
+   ```
 
 5. Jalankan migrasi:
 
