@@ -1,171 +1,581 @@
 {
-    "openapi": "3.0.3",
-    "info": {
-      "title": "Praktikum API - Blog",
-      "description": "Dokumentasi API BREAD (Browse, Read, Edit, Add, Delete) untuk data Blog.",
-      "version": "1.0.0"
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Praktikum API - Blog",
+    "description": "Dokumentasi REST API blog dengan Laravel Passport, token scope, otorisasi pemilik blog, dan validasi input.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000/api",
+      "description": "Server lokal Laravel"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Registrasi, login, profil, dan logout."
     },
-    "servers": [
-      {
-        "url": "http://praktikum-api.test/api",
-        "description": "Server lokal"
-      }
-    ],
-    "tags": [
-      { "name": "Blog", "description": "Operasi BREAD pada data blog" }
-    ],
-    "paths": {
-      "/blogs": {
-        "get": {
-          "tags": ["Blog"],
-          "summary": "B (Browse) - Menampilkan semua blog",
-          "responses": {
-            "200": {
-              "description": "Daftar blog berhasil ditampilkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "data": {
-                        "type": "array",
-                        "items": { "$ref": "#/components/schemas/Blog" }
-                      }
-                    }
-                  }
-                }
+    {
+      "name": "Blog",
+      "description": "Operasi CRUD blog."
+    }
+  ],
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Mendaftarkan pengguna baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
               }
             }
           }
         },
-        "post": {
-          "tags": ["Blog"],
-          "summary": "A (Add) - Menambahkan blog baru",
-          "requestBody": {
-            "required": true,
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BlogInput" }
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
               }
             }
           },
-          "responses": {
-            "200": {
-              "description": "Blog berhasil ditambahkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" },
-                      "data": { "$ref": "#/components/schemas/Blog" }
-                    }
-                  }
+          "422": {
+            "description": "Data tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Login dan memperoleh Bearer Token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email atau password salah"
+          },
+          "422": {
+            "description": "Data login tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Melihat profil pengguna yang sedang login",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil pengguna",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Mencabut token yang sedang digunakan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout berhasil"
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          }
+        }
+      }
+    },
+    "/blogs": {
+      "get": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Menampilkan seluruh blog",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar blog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          },
+          "403": {
+            "description": "Token tidak memiliki scope blogs:read"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Membuat blog baru",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Blog berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          },
+          "403": {
+            "description": "Token tidak memiliki scope blogs:create"
+          },
+          "422": {
+            "description": "Data blog tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blog/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID blog",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Menampilkan detail blog",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail blog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          },
+          "403": {
+            "description": "Token tidak memiliki scope blogs:read"
+          },
+          "404": {
+            "description": "Blog tidak ditemukan"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Mengubah blog milik sendiri atau blog apa pun sebagai admin",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blog berhasil diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          },
+          "403": {
+            "description": "Scope tidak cukup atau blog bukan milik pengguna"
+          },
+          "404": {
+            "description": "Blog tidak ditemukan"
+          },
+          "422": {
+            "description": "Data blog tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }
           }
         }
       },
-      "/blog/{id}": {
-        "parameters": [
+      "delete": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Menghapus blog milik sendiri atau blog apa pun sebagai admin",
+        "security": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "ID blog",
-            "schema": { "type": "integer" },
-            "example": 1
+            "BearerAuth": []
           }
         ],
-        "get": {
-          "tags": ["Blog"],
-          "summary": "R (Read) - Menampilkan detail blog berdasarkan id",
-          "responses": {
-            "200": {
-              "description": "Detail blog berhasil ditampilkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" },
-                      "data": { "$ref": "#/components/schemas/Blog" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "put": {
-          "tags": ["Blog"],
-          "summary": "E (Edit) - Mengubah blog berdasarkan id",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/BlogInput" }
-              }
-            }
+        "responses": {
+          "200": {
+            "description": "Blog berhasil dihapus"
           },
-          "responses": {
-            "200": {
-              "description": "Blog berhasil diubah",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "delete": {
-          "tags": ["Blog"],
-          "summary": "D (Delete) - Menghapus blog berdasarkan id",
-          "responses": {
-            "200": {
-              "description": "Blog berhasil dihapus",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "components": {
-      "schemas": {
-        "Blog": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "integer", "example": 1 },
-            "title": { "type": "string", "example": "Belajar Laravel" },
-            "content": { "type": "string", "nullable": true, "example": "Membuat REST API sederhana" },
-            "created_at": { "type": "string", "format": "date-time" },
-            "updated_at": { "type": "string", "format": "date-time" }
-          }
-        },
-        "BlogInput": {
-          "type": "object",
-          "required": ["title"],
-          "properties": {
-            "title": { "type": "string", "example": "Belajar Laravel" },
-            "content": { "type": "string", "example": "Membuat REST API sederhana" }
+          "401": {
+            "description": "Token tidak valid atau tidak tersedia"
+          },
+          "403": {
+            "description": "Scope tidak cukup atau blog bukan milik pengguna"
+          },
+          "404": {
+            "description": "Blog tidak ditemukan"
           }
         }
       }
     }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Masukkan access_token yang diperoleh dari endpoint login."
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Titah"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "titah@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "password123"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "example": "password123"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "titah@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "password123"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Titah"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "titah@example.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin"
+            ],
+            "example": "user"
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Permintaan berhasil."
+          },
+          "data": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Login berhasil."
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "access_token": {
+            "type": "string",
+            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
+          },
+          "data": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "BlogInput": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Belajar REST API"
+          },
+          "content": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10000,
+            "example": "Isi blog"
+          }
+        }
+      },
+      "Blog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Belajar REST API"
+          },
+          "content": {
+            "type": "string",
+            "nullable": true,
+            "example": "Isi blog"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BlogResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Blog berhasil ditambahkan."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Blog"
+          }
+        }
+      },
+      "BlogListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Blog"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "The title field is required."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
