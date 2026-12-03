@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 
@@ -112,6 +113,18 @@ it('returns the authenticated user profile and revokes the token on logout', fun
     $this->withToken($accessToken)
         ->postJson('/api/logout')
         ->assertOk();
+
+    $tokenRecord = User::query()
+        ->where('email', 'titah@example.com')
+        ->firstOrFail()
+        ->tokens()
+        ->latest()
+        ->firstOrFail();
+
+    expect($tokenRecord->fresh()->revoked)->toBeTrue();
+
+    // A new HTTP request uses a fresh Passport guard; clear the guard cached by the test client.
+    Auth::forgetGuards();
 
     $this->withToken($accessToken)
         ->getJson('/api/me')
