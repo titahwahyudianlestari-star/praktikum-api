@@ -1,0 +1,57 @@
+name: Laravel Tests
+
+on:
+  push:
+    branches:
+      - main
+      - uas-completion
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml
+          coverage: none
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Run automated tests
+        run: php artisan test
+
+      - name: Capture test output for diagnosis
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          php artisan test > /tmp/test-output.txt 2>&1
+          mkdir -p /tmp/ci-debug
+          cp /tmp/test-output.txt /tmp/ci-debug/TEST-OUTPUT.txt
+          cd /tmp/ci-debug
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TEST-OUTPUT.txt
+          git commit -m "chore: capture test output for run ${GITHUB_RUN_ID}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"refs/heads/ci-debug-${GITHUB_RUN_ID}"
