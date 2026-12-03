@@ -72,6 +72,11 @@ it('logs in and returns a bearer access token', function (): void {
         ->assertJsonPath('data.role', 'user');
 
     expect($response->json('access_token'))->not->toBeEmpty();
+
+    $user = User::query()->where('email', 'titah@example.com')->firstOrFail();
+    $token = $user->tokens()->latest()->firstOrFail();
+
+    expect($token->scopes)->toContain('blogs:read', 'blogs:create', 'blogs:update:own', 'blogs:delete:own');
 });
 
 it('rejects incorrect login credentials', function (): void {
@@ -111,4 +116,26 @@ it('returns the authenticated user profile and revokes the token on logout', fun
     $this->withToken($accessToken)
         ->getJson('/api/me')
         ->assertUnauthorized();
+});
+
+it('issues full blog management scopes only to an admin account', function (): void {
+    $admin = User::factory()->create([
+        'email' => 'admin@example.com',
+        'password' => 'password123',
+    ]);
+    $admin->forceFill(['role' => 'admin'])->save();
+
+    $this->postJson('/api/login', [
+        'email' => 'admin@example.com',
+        'password' => 'password123',
+    ])->assertOk();
+
+    $token = $admin->tokens()->latest()->firstOrFail();
+
+    expect($token->scopes)->toEqual([
+        'blogs:read',
+        'blogs:create',
+        'blogs:update',
+        'blogs:delete',
+    ]);
 });
