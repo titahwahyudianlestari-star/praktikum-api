@@ -69,3 +69,29 @@ it('does not allow a user to delete a blog owned by someone else', function (): 
 
     expect((new BlogPolicy())->delete($user, $blog))->toBeFalse();
 });
+
+it('does not grant an ordinary user global update access from a broad token scope', function (): void {
+    $user = new User();
+    $user->forceFill(['id' => 10, 'role' => 'user']);
+    $user->withAccessToken(new AccessToken([
+        'oauth_scopes' => ['blogs:update'],
+    ]));
+
+    $blog = new Blog();
+    $blog->forceFill(['user_id' => 20]);
+
+    expect((new BlogPolicy())->update($user, $blog))->toBeFalse();
+});
+
+it('allows an admin to delete a blog owned by another user', function (): void {
+    $admin = new User();
+    $admin->forceFill(['id' => 1, 'role' => 'admin']);
+    $admin->withAccessToken(new AccessToken([
+        'oauth_scopes' => ['blogs:delete'],
+    ]));
+
+    $blog = new Blog();
+    $blog->forceFill(['user_id' => 20]);
+
+    expect((new BlogPolicy())->delete($admin, $blog))->toBeTrue();
+});
