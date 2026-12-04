@@ -49,10 +49,12 @@ class BlogController extends Controller
         $blog = Blog::findOrFail($id);
         $this->ensureOwner($request, $blog);
 
-        $blog->update([
-            'title' => $request->input('title'),
-            'content' => $request->input('content'),
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
         ]);
+
+        $blog->update($data);
 
         return response()->json([
             'message' => "Blog berhasil diubah",

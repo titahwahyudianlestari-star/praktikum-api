@@ -1,12 +1,11 @@
 # REPORT UAS PRAKTIKUM INTEROPERABILITAS
 ## REST API Pengelolaan Blog Menggunakan Laravel
 
-**Nama:** [Isi nama lengkap]  
-**NIM:** [Isi NIM]  
-**Kelas:** [Isi kelas]  
-**Mata Kuliah:** Praktikum Interoperabilitas  
-**Dosen Pengampu:** [Isi nama dosen]  
-**Tanggal:** 4 Desember 2026  
+- **Nama:** TITAH WAHYU DIAN LESTARI
+- **NIM:** 362558302015
+- **Kelas:** TRPL 2E
+- **Mata Kuliah:** Interoperabilitas
+- **Dosen Pengampu:** Ahmad Ripaldi, S.Kom.
 
 **Repository:** https://github.com/titahwahyudianlestari-star/praktikum-api
 
@@ -20,26 +19,7 @@ Fitur pengelolaan blog menggunakan pola BREAD, yaitu Browse, Read, Edit, Add, da
 
 Laporan ini menjelaskan bagian-bagian yang sudah dibuat, cara kerja fitur, dan hasil pengujian yang telah dijalankan.
 
-## 2. Lingkungan Pengembangan
-
-Berikut perangkat dan teknologi yang digunakan selama pengerjaan:
-
-| Komponen | Keterangan |
-|---|---|
-| Sistem operasi | Windows |
-| Bahasa pemrograman | PHP 8.4.24 |
-| Framework | Laravel 13 |
-| Autentikasi API | Laravel Sanctum 4.5.0 |
-| Database untuk pengembangan | MySQL |
-| Database untuk pengujian | SQLite in-memory |
-| Pengelola dependensi | Composer |
-| Pengujian | Pest dan PHPUnit |
-| Pengendalian versi | Git |
-| Repository | GitHub |
-
-Pada saat pengujian otomatis, aplikasi menggunakan SQLite in-memory sesuai pengaturan pada file `phpunit.xml`. Database ini digunakan khusus untuk pengujian sehingga data pada database MySQL yang dipakai saat pengembangan tidak ikut terhapus atau berubah.
-
-## 3. Struktur Proyek
+## 2. Struktur Proyek
 
 Beberapa file yang digunakan dalam pengerjaan API ini adalah:
 
@@ -55,11 +35,11 @@ Beberapa file yang digunakan dalam pengerjaan API ini adalah:
 | `tests/Unit/BlogOwnershipTest.php` | Menguji fungsi perbandingan kepemilikan blog. |
 | `tests/Feature/Api/BlogCrudTest.php` | Menguji proses pengelolaan blog melalui endpoint API. |
 
-Pada tabel `users`, ditambahkan kolom `role`. Sementara itu, tabel `blogs` ditambahkan kolom `user_id` untuk menyimpan ID pengguna yang membuat blog.
+Pada tabel users, ditambahkan kolom role. Sementara itu, tabel blogs ditambahkan kolom user_id untuk menyimpan ID pengguna yang membuat blog. Kolom role sudah tersedia, tetapi belum digunakan dalam pembatasan akses. Pembatasan akses API pada proyek ini menggunakan abilities pada token Sanctum.
 
 Relasi antara kedua model menggunakan hubungan one-to-many. Artinya, satu pengguna dapat memiliki beberapa blog. Relasi tersebut dibuat melalui fungsi `blogs()` pada model User dan fungsi `user()` pada model Blog.
 
-## 4. Authentication (Autentikasi)
+## 3. Authentication (Autentikasi)
 
 Autentikasi digunakan untuk memastikan bahwa pengguna yang mengakses API sudah terdaftar dan memasukkan data login yang benar. Pada proyek ini, proses autentikasi menggunakan Laravel Sanctum.
 
@@ -83,7 +63,7 @@ Register dan login dapat diakses tanpa token. Sementara itu, profile dan logout 
 
 Saat login berhasil, API mengembalikan token dengan tipe Bearer dan daftar abilities sesuai mode yang dipilih. Token tersebut kemudian digunakan pada header Authorization ketika mengakses endpoint yang dilindungi.
 
-## 5. Authorization (Otorisasi)
+## 4. Authorization (Otorisasi)
 
 Otorisasi digunakan untuk membatasi tindakan yang dapat dilakukan oleh pengguna. Pada proyek ini, pembatasan akses menggunakan token abilities dari Laravel Sanctum.
 
@@ -98,11 +78,9 @@ Saat login, pengguna dapat mengirimkan parameter `mode`. Terdapat empat mode yan
 | Delete | `blogs:read`, `blogs:delete` |
 | Manage | `blogs:read`, `blogs:update`, `blogs:create`, `blogs:delete` |
 
-Setiap endpoint blog dipasangi middleware sesuai kemampuan yang diperlukan. Contohnya, pengguna dengan token read dapat melihat daftar blog, tetapi tidak dapat mengubah atau menghapus blog.
+Setiap endpoint blog dipasangi middleware sesuai kemampuan yang diperlukan. Pengguna dengan token read dapat melihat daftar blog dan detail blog miliknya sendiri. Token ini tidak memiliki izin untuk menambahkan, mengubah, atau menghapus blog.
 
-Selain abilities, API juga memeriksa kepemilikan blog. Pemeriksaan ini dilakukan melalui `EnsureOwnerTrait`. Jika ID pengguna yang sedang login tidak sama dengan `user_id` pada blog, API mengembalikan HTTP 403.
-
-Pemeriksaan kepemilikan diterapkan pada Read detail, Edit, dan Delete. Sementara itu, Browse menampilkan daftar blog yang tersedia kepada pengguna yang memiliki izin membaca.
+Selain menggunakan abilities, API juga memeriksa kepemilikan blog melalui EnsureOwnerTrait. Pemeriksaan ini diterapkan pada fitur Read detail, Edit, dan Delete dengan membandingkan ID pengguna yang sedang login dengan user_id pada blog. Jika tidak sama, API mengembalikan HTTP 403. Sementara itu, Browse tetap menampilkan seluruh daftar blog beserta informasi pemiliknya.
 
 ### Hasil pengujian otorisasi secara manual
 
@@ -119,7 +97,7 @@ Pengujian dilakukan melalui PowerShell dengan mengirimkan token yang diperoleh d
 
 Dari pengujian tersebut, pembatasan akses berjalan sesuai abilities yang diberikan pada token.
 
-## 6. CRUD (Pengelolaan Data Blog)
+## 5. CRUD (Pengelolaan Data Blog)
 
 Pengelolaan data blog menggunakan pola BREAD, yaitu Browse, Read, Edit, Add, dan Delete. Fitur ini memungkinkan pengguna melihat, menambahkan, mengubah, dan menghapus data blog sesuai hak aksesnya.
 
@@ -135,13 +113,13 @@ Pengelolaan data blog menggunakan pola BREAD, yaitu Browse, Read, Edit, Add, dan
 
 ### Penjelasan setiap operasi
 
-1. **Browse** digunakan untuk menampilkan daftar blog. Data yang ditampilkan meliputi ID, judul, isi, tanggal, dan informasi pengguna pemilik blog.
+1. **Browse** digunakan untuk menampilkan seluruh daftar blog yang tersedia. Data yang ditampilkan meliputi ID, judul, isi, tanggal, dan informasi pengguna yang membuat blog.
 2. **Read** digunakan untuk melihat detail blog berdasarkan ID. Sebelum data ditampilkan, sistem memeriksa kepemilikan blog.
 3. **Add** digunakan untuk menambahkan blog baru. Blog dibuat melalui relasi pengguna yang sedang login sehingga nilai `user_id` terisi otomatis.
 4. **Edit** digunakan untuk mengubah judul dan isi blog. Pengguna harus memiliki ability update dan menjadi pemilik blog tersebut.
 5. **Delete** digunakan untuk menghapus blog. Sistem memeriksa ability delete dan kepemilikan blog sebelum penghapusan dilakukan.
 
-## 7. Validation (Validasi)
+## 6. Validation (Validasi)
 
 Validasi digunakan untuk memeriksa data yang dikirim pengguna sebelum diproses oleh aplikasi. Dengan validasi, data yang tidak sesuai aturan dapat ditolak.
 
@@ -170,9 +148,16 @@ Aturan validasi yang diterapkan pada proyek ini adalah sebagai berikut.
 | title | Wajib diisi, berupa teks, maksimal 255 karakter. |
 | content | Wajib diisi dan berupa teks. |
 
-Jika data tidak sesuai aturan, Laravel akan mengembalikan respons kesalahan validasi. Pada kode yang sekarang, validasi diterapkan pada register, login, dan penambahan blog. Validasi khusus untuk data yang dikirim pada proses Edit belum ditambahkan.
+### Validasi perubahan blog
 
-## 8. Unit Testing
+| Field | Aturan |
+|---|---|
+| title | Wajib diisi, berupa teks, maksimal 255 karakter. |
+| content | Wajib diisi dan berupa teks. |
+
+Jika data yang dikirim tidak sesuai dengan aturan yang ditentukan, Laravel akan mengembalikan respons kesalahan validasi. Pada proyek ini, validasi diterapkan pada proses register, login, penambahan blog, dan perubahan blog.
+
+## 7. Unit Testing
 
 Unit Testing dilakukan untuk menguji satu fungsi secara terpisah. Pada proyek ini, pengujian dilakukan terhadap fungsi `BlogOwnership::allows()` yang terdapat pada file `app/Support/BlogOwnership.php`.
 
@@ -208,7 +193,7 @@ Tests: 3 passed (3 assertions)
 
 Ketiga skenario berhasil dijalankan dan menghasilkan 3 assertions. Pengujian ini memeriksa fungsi pembanding ID secara terpisah. Pada proses request API, pemeriksaan kepemilikan dilakukan oleh `EnsureOwnerTrait`.
 
-## 9. Integration Testing
+## 8. Integration Testing
 
 Integration Testing dilakukan untuk memastikan beberapa bagian aplikasi dapat bekerja bersama. Pengujian pada proyek ini mencakup endpoint API, controller, model, relasi pengguna dan blog, serta database.
 
@@ -248,7 +233,7 @@ Tests: 5 passed (14 assertions)
 
 Kelima skenario berhasil dijalankan dengan total 14 assertions. Hasil ini menunjukkan bahwa proses pengelolaan blog yang diuji dapat berjalan melalui endpoint API dan terhubung dengan database pengujian.
 
-## 10. Pengelolaan Proyek dengan Git dan GitHub
+## 9. Pengelolaan Proyek dengan Git dan GitHub
 
 Selama pengerjaan, Git digunakan untuk mencatat perubahan kode. Repository proyek disimpan di GitHub dengan nama `praktikum-api`.
 
@@ -268,9 +253,9 @@ Beberapa commit utama selama pengerjaan antara lain:
 | 4 | `unit testing sample` | Menambahkan fungsi dan pengujian Unit Testing. |
 | 5 | `integration testing sample` | Menambahkan pengujian untuk operasi blog. |
 
-Setelah perubahan selesai, kode dikirim ke GitHub menggunakan perintah `git push origin main`. Status terakhir yang diperoleh setelah push adalah `main...origin/main`, yang berarti branch lokal sudah sama dengan branch pada repository GitHub pada saat perintah tersebut dijalankan.
+Setelah perubahan selesai, kode dikirim ke GitHub menggunakan perintah git push origin main. Riwayat perubahan dapat dilihat melalui daftar commit pada repository.
 
-## 11. Kesimpulan
+## 10. Kesimpulan
 
 Dari pengerjaan praktikum ini, saya telah membuat REST API pengelolaan blog menggunakan Laravel. Proyek mencakup enam bagian yang diminta pada tugas, yaitu Authentication, Otorisasi, CRUD, Validation, Integration Testing, dan Unit Testing.
 
@@ -278,17 +263,4 @@ Autentikasi menggunakan Laravel Sanctum untuk menghasilkan token akses. Hak akse
 
 Berdasarkan hasil pengujian yang telah dijalankan, Unit Testing memperoleh 3 pengujian berhasil dengan 3 assertions. Integration Testing memperoleh 5 pengujian berhasil dengan 14 assertions. Pengujian manual melalui PowerShell juga menunjukkan bahwa token dengan hak akses yang tidak sesuai mendapatkan respons HTTP 403.
 
-Masih ada bagian yang dapat dikembangkan, salah satunya menambahkan validasi pada proses Edit. Meskipun demikian, fitur dan skenario pengujian yang sudah dibuat telah berjalan sesuai hasil yang diperoleh selama praktikum.
-
-## 12. Dokumentasi Pengujian
-
-Bagian ini dapat dilengkapi dengan tangkapan layar sebagai bukti pengerjaan. Screenshot yang disarankan:
-
-1. Hasil login dan token abilities untuk mode read, edit, delete, dan manage.
-2. Hasil pengujian ketika token read mencoba mengakses fitur edit atau create dan mendapatkan HTTP 403.
-3. Hasil penambahan blog menggunakan token manage.
-4. Hasil Unit Testing yang menunjukkan 3 pengujian berhasil.
-5. Hasil Integration Testing yang menunjukkan 5 pengujian berhasil.
-6. Halaman repository GitHub yang menunjukkan repository bersifat publik dan file `REPORT.MD` sudah tersedia.
-
-Pastikan screenshot tidak menampilkan password, token akses, atau isi file `.env`.
+Secara keseluruhan, seluruh pengujian yang dijalankan melalui perintah php artisan test memperoleh hasil 10 pengujian berhasil dengan 19 assertions. Hasil tersebut menunjukkan bahwa fitur yang dibuat dapat berjalan sesuai dengan skenario pengujian. Meskipun demikian, aplikasi masih dapat dikembangkan lebih lanjut, terutama pada pengujian hak akses dan pemeriksaan kepemilikan blog.
